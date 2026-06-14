@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — Cricket Tournament Manager{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div class="page-eyebrow">Overview</div>
+    <div class="page-title">TOURNAMENT DASHBOARD</div>
+</div>
+
+<!-- STAT CARDS -->
+<div class="grid-4">
+    <div class="card">
+        <div class="card-title">Teams</div>
+        <div class="card-value">{{ total_teams }}</div>
+        <div class="card-sub">Registered</div>
+    </div>
+    <div class="card">
+        <div class="card-title">Players</div>
+        <div class="card-value">{{ total_players }}</div>
+        <div class="card-sub">Squad members</div>
+    </div>
+    <div class="card">
+        <div class="card-title">Matches Played</div>
+        <div class="card-value">{{ total_matches }}</div>
+        <div class="card-sub">Completed</div>
+    </div>
+    <div class="card">
+        <div class="card-title">Top Score</div>
+        <div class="card-value">{{ top_batsman.highest_score if top_batsman else '—' }}</div>
+        <div class="card-sub">{{ top_batsman.full_name if top_batsman else 'No data' }}</div>
+    </div>
+</div>
+
+<!-- STANDINGS + TOP PERFORMERS -->
+<div class="grid-2">
+
+    <!-- Match Center (Ongoing, Upcoming, Recent) -->
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+        
+        <!-- ONGOING MATCHES -->
+        <div class="card">
+            <div class="card-title" style="color: #f87171; display: flex; align-items: center; gap: 8px;">
+                <span class="pulse" style="display:inline-block; width:8px; height:8px; background:#f87171; border-radius:50%; box-shadow: 0 0 8px #f87171;"></span>
+                LIVE NOW
+            </div>
+            {% if ongoing_matches %}
+                {% for match in ongoing_matches %}
+                <div style="padding: 12px; border: 1px solid var(--border); background: var(--surface2); margin-bottom: 8px;">
+                    <div style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); margin-bottom: 8px;">{{ match.venue_name }}</div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <strong style="font-size: 16px;">{{ match.team1 }}</strong>
+                        <span style="font-family: 'DM Mono', monospace; color: var(--muted); font-size: 12px;">VS</span>
+                        <strong style="font-size: 16px;">{{ match.team2 }}</strong>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty" style="padding: 16px;">NO ONGOING MATCHES</div>
+            {% endif %}
+        </div>
+
+        <!-- UPCOMING MATCHES -->
+        <div class="card">
+            <div class="card-title">📅 Upcoming Matches</div>
+            {% if upcoming_matches %}
+                {% for match in upcoming_matches %}
+                <div style="padding: 12px; border-bottom: 1px solid var(--border);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                        <strong>{{ match.team1 }} vs {{ match.team2 }}</strong>
+                        <span style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--green);">{{ match.match_date }}</span>
+                    </div>
+                    <div style="font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted);">📍 {{ match.venue_name }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty" style="padding: 16px;">NO UPCOMING MATCHES</div>
+            {% endif %}
+        </div>
+
+        <!-- RECENTLY COMPLETED MATCHES -->
+        <div class="card">
+            <div class="card-title">✅ Recently Completed</div>
+            {% if recent_matches %}
+                {% for match in recent_matches %}
+                <div style="padding: 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-size: 14px; font-weight: bold; margin-bottom: 4px;">{{ match.team1 }} vs {{ match.team2 }}</div>
+                        <div style="font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted);">Won by: <span style="color: var(--green);">{{ match.winner }}</span> ({{ match.result_margin }})</div>
+                    </div>
+                    <a href="{{ url_for('scorecard', match_id=match.match_id) }}" class="btn-primary" style="font-size: 11px; padding: 4px 8px;">Scorecard</a>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty" style="padding: 16px;">NO RECENT MATCHES</div>
+            {% endif %}
+        </div>
+
+    </div>
+
+    <!-- Top Performers -->
+    <div>
+        <div class="card" style="margin-bottom:16px">
+            <div class="card-title">🏏 Top Run Scorer</div>
+            {% if top_batsman %}
+            <div class="stat-row">
+                <div>
+                    <div class="stat-name">{{ top_batsman.full_name }}</div>
+                    <div class="stat-team">{{ top_batsman.team_name }}</div>
+                </div>
+                <div class="stat-val">{{ top_batsman.total_runs }}</div>
+            </div>
+            <div style="display:flex;gap:24px;margin-top:12px">
+                <div>
+                    <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px">
+                        HIGHEST</div>
+                    <div style="font-size:18px;font-weight:700;color:var(--yellow)">{{ top_batsman.highest_score }}
+                    </div>
+                </div>
+                <div>
+                    <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px">AVG
+                    </div>
+                    <div style="font-size:18px;font-weight:700">{{ top_batsman.avg_runs }}</div>
+                </div>
+                <div>
+                    <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px">
+                        INNINGS</div>
+                    <div style="font-size:18px;font-weight:700">{{ top_batsman.innings }}</div>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty" style="padding:20px">NO DATA</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-title">⚾ Top Wicket Taker</div>
+            {% if top_bowler %}
+            <div class="stat-row">
+                <div>
+                    <div class="stat-name">{{ top_bowler.full_name }}</div>
+                    <div class="stat-team">{{ top_bowler.team_name }}</div>
+                </div>
+                <div class="stat-val">{{ top_bowler.total_wickets }}</div>
+            </div>
+            <div style="display:flex;gap:24px;margin-top:12px">
+                <div>
+                    <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px">
+                        OVERS</div>
+                    <div style="font-size:18px;font-weight:700">{{ top_bowler.total_overs }}</div>
+                </div>
+                <div>
+                    <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1px">
+                        ECONOMY</div>
+                    <div style="font-size:18px;font-weight:700;color:var(--blue)">{{ top_bowler.avg_economy }}</div>
+                </div>
+            </div>
+            {% else %}
+            <div class="empty" style="padding:20px">NO DATA</div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

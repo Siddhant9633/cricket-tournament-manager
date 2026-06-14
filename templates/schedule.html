@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Tournament Itinerary — Cricket Tournament Manager{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="page-eyebrow">Complete Schedule</div>
+    <div class="page-title">TOURNAMENT ITINERARY</div>
+</div>
+
+<div class="table-wrap">
+    <div class="table-header">
+        <span class="table-title">Full Match Schedule</span>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">{{ matches|length }} MATCHES</span>
+    </div>
+    {% if matches %}
+    <table>
+        <thead>
+            <tr>
+                <th>Match #</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Matchup</th>
+                <th>Venue</th>
+                <th>Status</th>
+                <th>Result</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in matches %}
+            <tr>
+                <td style="font-family:'DM Mono',monospace; color:var(--muted);">Match {{ loop.index }}</td>
+                <td>
+                    <span class="badge {% if m.match_type == 'League' %}badge-green{% elif 'Semi' in m.match_type %}badge-yellow{% else %}badge-red{% endif %}" style="padding: 2px 6px; font-size: 10px;">
+                        {{ m.match_type|upper }}
+                    </span>
+                </td>
+                <td style="font-family:'DM Mono',monospace; font-size: 12px; color: var(--green-dim);">{{ m.match_date }}</td>
+                <td>
+                    <strong style="font-size: 14px; color: {% if not m.team1 %}var(--muted){% else %}var(--text){% endif %};">
+                        {{ m.team1 or 'TBD' }}
+                    </strong>
+                    <span style="font-family:'DM Mono',monospace; font-size: 10px; color: var(--muted); margin: 0 8px;">VS</span>
+                    <strong style="font-size: 14px; color: {% if not m.team2 %}var(--muted){% else %}var(--text){% endif %};">
+                        {{ m.team2 or 'TBD' }}
+                    </strong>
+                </td>
+                <td style="font-size: 12px; color: var(--muted);">{{ m.venue_name }}</td>
+                <td>
+                    <span style="font-family:'DM Mono',monospace; font-size: 11px; 
+                        color: {% if m.status == 'Ongoing' %}#f87171{% elif m.status == 'Scheduled' %}var(--yellow){% else %}var(--green){% endif %};">
+                        {% if m.status == 'Ongoing' %}<span class="pulse" style="display:inline-block; width:6px; height:6px; background:#f87171; border-radius:50%; margin-right:4px;"></span>{% endif %}
+                        {{ m.status }}
+                    </span>
+                </td>
+                <td style="font-size: 12px;">
+                    {% if m.status == 'Completed' %}
+                        {% if m.winner %}
+                        <span style="color:var(--green)">{{ m.winner }} won</span>
+                        <div style="font-family:'DM Mono',monospace; font-size:9px; color:var(--muted);">by {{ m.result_margin }}</div>
+                        {% else %}
+                        <span style="color:var(--muted)">{{ m.result_margin }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span style="color:var(--muted)">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">NO MATCHES SCHEDULED</div>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Teams — Cricket Tournament Manager{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div class="page-eyebrow">Team Management</div>
+    <div class="page-title">TEAMS</div>
+</div>
+
+<div style="margin-bottom:20px">
+    <a href="{{ url_for('add_team') }}" class="btn btn-primary">+ Add Team</a>
+</div>
+
+<div class="table-wrap">
+    <div class="table-header">
+        <span class="table-title">Registered Teams</span>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">
+            {{ teams|length }} TEAMS
+        </span>
+    </div>
+    {% if teams %}
+    <table>
+        <thead>
+            <tr>
+                <th>Team</th>
+                <th>City</th>
+                <th>Coach</th>
+                <th>Founded</th>
+                <th>Players</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in teams %}
+            <tr>
+                <td><strong>{{ t.team_name }}</strong></td>
+                <td style="font-size:12px;color:var(--muted)">{{ t.city or '—' }}</td>
+                <td style="font-size:13px">{{ t.coach or '—' }}</td>
+                <td style="font-family:'DM Mono',monospace;font-size:12px">{{ t.founded_yr or '—' }}</td>
+                <td>
+                    {% if t.player_count > 0 %}
+                    <a href="{{ url_for('team_squad', team_id=t.team_id) }}" class="badge badge-green" style="text-decoration:none; cursor:pointer; display:inline-flex; align-items:center; gap:4px;">
+                        {{ t.player_count }} Players <span>➔</span>
+                    </a>
+                    {% else %}
+                    <span class="badge badge-green">0 Players</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">NO TEAMS YET — ADD YOUR FIRST TEAM</div>
+    {% endif %}
+</div>
+{% endblock %}

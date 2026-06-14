@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Cricket Tournament Manager{% endblock %}</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #080c08;
+            --surface: #0f140f;
+            --surface2: #141a14;
+            --border: #1c261c;
+            --green: #4ade80;
+            --green-dim: #16a34a;
+            --green-glow: rgba(74, 222, 128, 0.08);
+            --green-dark: rgba(74, 222, 128, 0.15);
+            --yellow: #fbbf24;
+            --red: #f87171;
+            --blue: #60a5fa;
+            --text: #e4ede4;
+            --muted: #5a7a5a;
+            --muted2: #3a533a;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Noise overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* ── SIDEBAR ─────────────────────────────── */
+        .sidebar {
+            width: 220px;
+            min-height: 100vh;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 100;
+        }
+
+        .sidebar-logo {
+            padding: 28px 20px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-logo .wordmark {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 22px;
+            letter-spacing: 3px;
+            color: var(--green);
+            line-height: 1;
+        }
+
+        .sidebar-logo .sub {
+            font-family: 'DM Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        .nav {
+            padding: 16px 12px;
+            flex: 1;
+        }
+
+        .nav-label {
+            font-family: 'DM Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 2px;
+            color: var(--muted2);
+            text-transform: uppercase;
+            padding: 0 8px;
+            margin-bottom: 8px;
+            margin-top: 16px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            border-radius: 4px;
+            text-decoration: none;
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.15s;
+            border: 1px solid transparent;
+            margin-bottom: 2px;
+        }
+
+        .nav-item:hover {
+            color: var(--text);
+            background: var(--green-glow);
+            border-color: var(--border);
+        }
+
+        .nav-item.active {
+            color: var(--green);
+            background: var(--green-dark);
+            border-color: var(--green-dim);
+        }
+
+        .nav-icon {
+            font-size: 15px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            font-family: 'DM Mono', monospace;
+            font-size: 9px;
+            color: var(--muted2);
+            letter-spacing: 1px;
+        }
+
+        /* ── MAIN ──────────────────────────────────── */
+        .main {
+            margin-left: 220px;
+            flex: 1;
+            padding: 40px;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            margin-bottom: 36px;
+            position: relative;
+        }
+
+        .page-header::after {
+            content: '';
+            display: block;
+            height: 1px;
+            background: linear-gradient(90deg, var(--green-dim), transparent);
+            margin-top: 20px;
+        }
+
+        .page-eyebrow {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 3px;
+            color: var(--green);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .page-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 42px;
+            letter-spacing: 3px;
+            line-height: 1;
+            color: var(--text);
+        }
+
+        /* ── CARDS ──────────────────────────────────── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--green-dim), transparent);
+        }
+
+        .card-title {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .card-value {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 44px;
+            letter-spacing: 2px;
+            color: var(--green);
+            line-height: 1;
+        }
+
+        .card-sub {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        /* ── GRID LAYOUTS ──────────────────────────── */
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .grid-1 {
+            margin-bottom: 32px;
+        }
+
+        /* ── TABLE ──────────────────────────────────── */
+        .table-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            margin-bottom: 32px;
+        }
+
+        .table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 20px;
+            background: var(--surface2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-title {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: var(--green);
+            text-transform: uppercase;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            color: var(--muted);
+            text-transform: uppercase;
+            padding: 10px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            background: var(--surface2);
+        }
+
+        td {
+            padding: 11px 20px;
+            font-size: 13px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: var(--green-glow);
+        }
+
+        /* ── BADGES ──────────────────────────────────── */
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 1px;
+            border-radius: 2px;
+        }
+
+        .badge-green {
+            background: var(--green-dark);
+            color: var(--green);
+            border: 1px solid var(--green-dim);
+        }
+
+        .badge-yellow {
+            background: rgba(251, 191, 36, 0.1);
+            color: var(--yellow);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .badge-red {
+            background: rgba(248, 113, 113, 0.1);
+            color: var(--red);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .badge-blue {
+            background: rgba(96, 165, 250, 0.1);
+            color: var(--blue);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+        }
+
+        .badge-muted {
+            background: var(--surface2);
+            color: var(--muted);
+            border: 1px solid var(--border);
+        }
+
+        /* ── RANK ──────────────────────────────────── */
+        .rank {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 18px;
+            color: var(--muted);
+        }
+
+        .rank-1 {
+            color: var(--yellow);
+        }
+
+        .rank-2 {
+            color: #9ca3af;
+        }
+
+        .rank-3 {
+            color: #b45309;
+        }
+
+        /* ── BUTTON ──────────────────────────────────── */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            text-decoration: none;
+            cursor: pointer;
+            border: 1px solid;
+            transition: all 0.15s;
+        }
+
+        .btn-primary {
+            background: var(--green-dark);
+            border-color: var(--green-dim);
+            color: var(--green);
+        }
+
+        .btn-primary:hover {
+            background: var(--green);
+            color: var(--bg);
+        }
+
+        /* ── FORM ──────────────────────────────────── */
+        .form-wrap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 32px;
+            max-width: 520px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--muted);
+            text-transform: uppercase;
+            margin-bottom: 7px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 10px 12px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--green-dim);
+            background: var(--bg);
+        }
+
+        select option {
+            background: var(--surface2);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-group input {
+            width: auto;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-size: 13px;
+            font-family: 'DM Sans', sans-serif;
+            letter-spacing: 0;
+            text-transform: none;
+            color: var(--text);
+        }
+
+        /* ── FLASH MESSAGES ──────────────────────────── */
+        .flash-list {
+            margin-bottom: 24px;
+        }
+
+        .flash {
+            padding: 12px 16px;
+            font-size: 13px;
+            font-family: 'DM Mono', monospace;
+            margin-bottom: 8px;
+            border-left: 3px solid;
+        }
+
+        .flash-success {
+            background: var(--green-dark);
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .flash-error {
+            background: rgba(248, 113, 113, 0.1);
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        /* ── STAT HIGHLIGHT ──────────────────────────── */
+        .stat-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-name {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .stat-team {
+            font-size: 11px;
+            color: var(--muted);
+            font-family: 'DM Mono', monospace;
+        }
+
+        .stat-val {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 28px;
+            color: var(--green);
+            letter-spacing: 1px;
+        }
+
+        /* ── EMPTY STATE ──────────────────────────────── */
+        .empty {
+            padding: 48px;
+            text-align: center;
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: var(--muted);
+            letter-spacing: 2px;
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 60px;
+            }
+
+            .sidebar-logo .wordmark,
+            .sidebar-logo .sub,
+            .nav-label,
+            .nav-item span {
+                display: none;
+            }
+
+            .main {
+                margin-left: 60px;
+                padding: 24px 16px;
+            }
+
+            .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <div class="wordmark">CTM</div>
+            <div class="sub">Cricket Tournament</div>
+        </div>
+        <nav class="nav">
+            <div class="nav-label">Main</div>
+            <a href="{{ url_for('index') }}" class="nav-item {% if request.endpoint=='index'   %}active{% endif %}">
+                <span class="nav-icon">📊</span><span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('schedule') }}" class="nav-item {% if request.endpoint=='schedule' %}active{% endif %}">
+                <span class="nav-icon">📅</span><span>Itinerary</span>
+            </a>
+            <a href="{{ url_for('points_table') }}" class="nav-item {% if request.endpoint=='points_table' %}active{% endif %}">
+                <span class="nav-icon">📋</span><span>Points Table</span>
+            </a>
+            <a href="{{ url_for('matches') }}" class="nav-item {% if request.endpoint=='matches' %}active{% endif %}">
+                <span class="nav-icon">📝</span><span>Scorecard</span>
+            </a>
+            <a href="{{ url_for('stats') }}" class="nav-item {% if request.endpoint=='stats'   %}active{% endif %}">
+                <span class="nav-icon">🏆</span><span>Stats</span>
+            </a>
+
+            {% if session.get('role') == 'admin' %}
+            <div class="nav-label">Manage</div>
+            <a href="{{ url_for('architecture') }}" class="nav-item {% if request.endpoint=='architecture' %}active{% endif %}">
+                <span class="nav-icon">⚙️</span><span>Architecture & ERD</span>
+            </a>
+            <a href="{{ url_for('teams') }}" class="nav-item {% if 'team' in request.endpoint  %}active{% endif %}">
+                <span class="nav-icon">🏏</span><span>Teams</span>
+            </a>
+            <a href="{{ url_for('players') }}" class="nav-item {% if 'player' in request.endpoint %}active{% endif %}">
+                <span class="nav-icon">🧢</span><span>Players</span>
+            </a>
+            {% endif %}
+
+            <div class="nav-label">Account</div>
+            <a href="{{ url_for('logout') }}" class="nav-item" style="color: var(--red);">
+                <span class="nav-icon">🚪</span><span>Logout ({{ session.get('username') }})</span>
+            </a>
+        </nav>
+        <div class="sidebar-footer">MMIT · DBMS PROJECT</div>
+    </aside>
+
+    <main class="main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-list">
+            {% for cat, msg in messages %}
+            <div class="flash flash-{{ cat }}">{{ msg }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+
+</body>
+
+</html>

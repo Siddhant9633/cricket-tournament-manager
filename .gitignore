@@ -1,0 +1,12 @@
+.env
+.env.*
+config.py
+*.key
+secrets.py
+*.sql.bak
+dump.sql
+__pycache__/
+*.pyc
+venv/
+.venv/
+.DS_Store

@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}Players — Cricket Tournament Manager{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div class="page-eyebrow">Squad Management</div>
+    <div class="page-title">PLAYERS</div>
+</div>
+
+<div style="margin-bottom:20px">
+    <a href="{{ url_for('add_player') }}" class="btn btn-primary">+ Add Player</a>
+</div>
+
+<div class="table-wrap">
+    <div class="table-header">
+        <span class="table-title">All Players</span>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">
+            {{ players|length }} PLAYERS
+        </span>
+    </div>
+    {% if players %}
+    <table>
+        <thead>
+            <tr>
+                <th>Jersey</th>
+                <th>Name</th>
+                <th>Team</th>
+                <th>Role</th>
+                <th>Captain</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in players %}
+            <tr>
+                <td style="font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--muted)">
+                    #{{ p.jersey_no if p.jersey_no else '—' }}
+                </td>
+                <td>
+                    <strong>{{ p.full_name }}</strong>
+                    {% if p.is_captain %}
+                    <span
+                        style="font-size:10px;color:var(--yellow);margin-left:6px;font-family:'DM Mono',monospace">C</span>
+                    {% endif %}
+                </td>
+                <td style="font-size:12px;color:var(--muted)">{{ p.team_name }}</td>
+                <td>
+                    {% if p.role == 'Batsman' %}
+                    <span class="badge badge-green">{{ p.role }}</span>
+                    {% elif p.role == 'Bowler' %}
+                    <span class="badge badge-blue">{{ p.role }}</span>
+                    {% elif p.role == 'All-Rounder' %}
+                    <span class="badge badge-yellow">{{ p.role }}</span>
+                    {% else %}
+                    <span class="badge badge-muted">{{ p.role }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if p.is_captain %}
+                    <span style="color:var(--yellow)">★ Captain</span>
+                    {% else %}
+                    <span style="color:var(--muted)">—</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">NO PLAYERS FOUND — ADD TEAMS FIRST, THEN ADD PLAYERS</div>
+    {% endif %}
+</div>
+{% endblock %}

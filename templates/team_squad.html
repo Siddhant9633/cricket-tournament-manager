@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ team.team_name }} Squad — Cricket Tournament Manager{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="page-eyebrow">Franchise Squad</div>
+    <div class="page-title" style="display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>{{ team.team_name|upper }}</div>
+        <a href="{{ url_for('teams') }}" class="btn-primary" style="font-size: 12px; padding: 6px 12px;">← Back to Teams</a>
+    </div>
+</div>
+
+<div class="grid-3">
+    <!-- Team Info Card -->
+    <div class="card" style="grid-column: span 3;">
+        <div class="stat-group" style="display: flex; gap: 32px; flex-wrap: wrap;">
+            <div class="stat-box">
+                <div class="stat-label">City</div>
+                <div class="stat-value" style="font-size: 20px;">{{ team.city }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Coach</div>
+                <div class="stat-value" style="font-size: 20px;">{{ team.coach }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Founded</div>
+                <div class="stat-value" style="font-size: 20px;">{{ team.founded_yr }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Total Players</div>
+                <div class="stat-value" style="font-size: 20px;">{{ players|length }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Players Listing -->
+    <div class="card" style="grid-column: span 3;">
+        <div class="card-title">Current 11-Man Roster</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Jersey No</th>
+                    <th>Player Name</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in players %}
+                <tr>
+                    <td style="font-family:'DM Mono',monospace; color:var(--green);">
+                        {% if player.jersey_no %}{{ '%02d'|format(player.jersey_no) }}{% else %}--{% endif %}
+                    </td>
+                    <td>
+                        <strong>{{ player.full_name }}</strong>
+                        {% if player.is_captain %}<span style="color:var(--green); font-size:12px; margin-left:8px;">(C)</span>{% endif %}
+                    </td>
+                    <td>
+                        <span style="font-family:'DM Mono',monospace; font-size: 11px; padding: 2px 6px; border: 1px solid var(--border); border-radius: 4px;">
+                            {{ player.role }}
+                        </span>
+                    </td>
+                    <td style="color:var(--green-dim);">Active</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="empty">No players registered for this team yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

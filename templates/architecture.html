@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}System Architecture & ER Diagram{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="page-eyebrow">Admin Area</div>
+    <div class="page-title">SYSTEM ARCHITECTURE</div>
+</div>
+
+<div class="grid-2">
+    <!-- Architecture Breakdown -->
+    <div class="card" style="grid-column: span 2;">
+        <div class="card-title">Technical Stack & Architecture</div>
+        <div style="font-size: 14px; line-height: 1.6; color: var(--text);">
+            <p><strong>Frontend (Presentation Layer):</strong></p>
+            <ul style="margin-left: 20px; margin-bottom: 16px; color: var(--muted);">
+                <li><strong>HTML5 & CSS3:</strong> Custom responsive design system featuring a unified dark theme interface.</li>
+                <li><strong>Vanilla JavaScript:</strong> Handling dynamic UI switching (e.g., Scorecard vs Commentary tabs).</li>
+                <li><strong>Jinja2:</strong> Server-side templating engine for dynamically generating HTML.</li>
+                <li><strong>Mermaid.js:</strong> Client-side dynamic rendering of complex entity-relationship diagrams.</li>
+            </ul>
+
+            <p><strong>Backend (Application Layer):</strong></p>
+            <ul style="margin-left: 20px; margin-bottom: 16px; color: var(--muted);">
+                <li><strong>Python 3:</strong> Core programming language.</li>
+                <li><strong>Flask:</strong> Micro web-framework acting as the WSGI compliant backend, managing URL routing, views, and session-based role authentication (Admin vs User privileges).</li>
+            </ul>
+
+            <p><strong>Database (Data Persistence Layer):</strong></p>
+            <ul style="margin-left: 20px; color: var(--muted);">
+                <li><strong>MySQL (Relational Database):</strong> Manages structured, relation-heavy data ensuring ACID compliance. Houses tables like Teams, Players, Matches, Scorecards, Standings, and Users. Implements cascading Foreign Keys and specific views (`vw_Standings`, `vw_TopBatsmen`).</li>
+                <li><strong>MongoDB (NoSQL Document Store):</strong> Handles high-velocity, schema-less logs. Specifically, it stores the extensive ball-by-ball commentary records in BSON documents, allowing for flexible expansion of metadata without altering relational schemas.</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 24px; text-align: center; overflow-x: auto;">
+    <div class="card-title" style="text-align: left; margin-bottom: 24px;">Entity Relationship Diagram (ERD)</div>
+    <!-- Mermaid Diagram rendering -->
+    <pre class="mermaid" style="background: transparent;">
+        erDiagram
+            %% MySQL Tables
+            Teams {
+                int team_id PK
+                varchar team_name
+                varchar city
+                varchar coach
+                year founded_yr
+            }
+            Players {
+                int player_id PK
+                int team_id FK
+                varchar full_name
+                varchar role
+                int jersey_no
+                boolean is_captain
+            }
+            Venues {
+                int venue_id PK
+                varchar venue_name
+                varchar city
+                int capacity
+            }
+            Matches {
+                int match_id PK
+                int team1_id FK
+                int team2_id FK
+                int venue_id FK
+                date match_date
+                varchar match_type
+                int winner_id FK
+                varchar result_margin
+                varchar status
+            }
+            BattingScorecard {
+                int scorecard_id PK
+                int match_id FK
+                int player_id FK
+                int team_id FK
+                int runs_scored
+                int balls_faced
+                int fours
+                int sixes
+                varchar dismissal_type
+                decimal strike_rate
+            }
+            BowlingScorecard {
+                int scorecard_id PK
+                int match_id FK
+                int player_id FK
+                int team_id FK
+                decimal overs_bowled
+                int runs_given
+                int wickets
+                int maidens
+                decimal economy
+            }
+            PointsTable {
+                int team_id PK "FK to Teams"
+                int played
+                int won
+                int lost
+                int points
+                decimal nrr
+            }
+            Users {
+                int user_id PK
+                varchar username
+                varchar password
+                varchar role
+            }
+            Umpires {
+                int umpire_id PK
+                varchar full_name
+                varchar country
+            }
+            MatchUmpires {
+                int id PK
+                int match_id FK
+                int umpire_id FK
+                varchar umpire_role
+            }
+
+            %% MongoDB Collection
+            Commentary {
+                ObjectId _id PK
+                int match_id
+                int innings
+                int team_id
+                int over
+                int ball
+                varchar batsman
+                varchar bowler
+                varchar event
+                int runs
+            }
+
+            %% Relationships
+            Teams ||--o{ Players : "has"
+            Teams ||--o{ Matches : "plays as team1"
+            Teams ||--o{ Matches : "plays as team2"
+            Venues ||--o{ Matches : "hosts"
+            Matches ||--o{ BattingScorecard : "generates"
+            Matches ||--o{ BowlingScorecard : "generates"
+            Players ||--o{ BattingScorecard : "records"
+            Players ||--o{ BowlingScorecard : "records"
+            Teams ||--|| PointsTable : "has standings"
+            Matches ||--o{ MatchUmpires : "has"
+            Umpires ||--o{ MatchUmpires : "officiates"
+            Matches ||..o{ Commentary : "logs (in MongoDB)"
+    </pre>
+</div>
+
+<!-- Load Mermaid.js -->
+<script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ 
+        startOnLoad: true, 
+        theme: 'dark',
+        fontFamily: 'DM Mono, monospace'
+    });
+</script>
+
+{% endblock %}

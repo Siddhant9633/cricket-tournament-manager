@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% block title %}Stats — Cricket Tournament Manager{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div class="page-eyebrow">Performance Analytics</div>
+    <div class="page-title">TOURNAMENT STATS</div>
+</div>
+
+<!-- TOP BATSMEN & BOWLERS -->
+<div class="grid-2">
+
+    <div class="table-wrap">
+        <div class="table-header">
+            <span class="table-title">🏏 Top Run Scorers</span>
+        </div>
+        {% if batsmen %}
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Player</th>
+                    <th>Team</th>
+                    <th>Runs</th>
+                    <th>HS</th>
+                    <th>Avg</th>
+                    <th>6s</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in batsmen %}{% set i = loop.index %}
+                <tr>
+                    <td><span class="rank rank-{{ i+1 }}">{{ i+1 }}</span></td>
+                    <td><strong>{{ b.full_name }}</strong></td>
+                    <td style="font-size:11px;color:var(--muted)">{{ b.team_name }}</td>
+                    <td><strong style="color:var(--green)">{{ b.total_runs }}</strong></td>
+                    <td style="color:var(--yellow)">{{ b.highest_score }}</td>
+                    <td style="font-family:'DM Mono',monospace;font-size:12px">{{ b.avg_runs }}</td>
+                    <td style="color:var(--blue)">{{ b.total_sixes }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty">NO BATTING DATA</div>
+        {% endif %}
+    </div>
+
+    <div class="table-wrap">
+        <div class="table-header">
+            <span class="table-title">⚾ Top Wicket Takers</span>
+        </div>
+        {% if bowlers %}
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Player</th>
+                    <th>Team</th>
+                    <th>Wkts</th>
+                    <th>Overs</th>
+                    <th>Runs</th>
+                    <th>Econ</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in bowlers %}{% set i = loop.index %}
+                <tr>
+                    <td><span class="rank rank-{{ i+1 }}">{{ i+1 }}</span></td>
+                    <td><strong>{{ b.full_name }}</strong></td>
+                    <td style="font-size:11px;color:var(--muted)">{{ b.team_name }}</td>
+                    <td><strong style="color:var(--green)">{{ b.total_wickets }}</strong></td>
+                    <td style="font-family:'DM Mono',monospace;font-size:12px">{{ b.total_overs }}</td>
+                    <td>{{ b.total_runs_given }}</td>
+                    <td style="color:var(--blue);font-family:'DM Mono',monospace;font-size:12px">{{ b.avg_economy }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty">NO BOWLING DATA</div>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- CENTURIES & FIFERS -->
+<div class="grid-2">
+
+    <div class="table-wrap">
+        <div class="table-header">
+            <span class="table-title">💯 Centuries</span>
+            <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">100+ RUNS</span>
+        </div>
+        {% if centuries %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Player</th>
+                    <th>Team</th>
+                    <th>Score</th>
+                    <th>SR</th>
+                    <th>Match</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in centuries %}
+                <tr>
+                    <td><strong>{{ c.full_name }}</strong></td>
+                    <td style="font-size:11px;color:var(--muted)">{{ c.team_name }}</td>
+                    <td><strong style="color:var(--yellow);font-family:'Bebas Neue',sans-serif;font-size:22px">{{
+                            c.runs_scored }}</strong></td>
+                    <td style="font-family:'DM Mono',monospace;font-size:12px">{{ c.strike_rate }}</td>
+                    <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">M{{
+                        '%02d'|format(c.match_id) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty">NO CENTURIES YET</div>
+        {% endif %}
+    </div>
+
+    <div class="table-wrap">
+        <div class="table-header">
+            <span class="table-title">🎯 Five-Wicket Hauls</span>
+            <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">5+ WICKETS</span>
+        </div>
+        {% if fifers %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Player</th>
+                    <th>Team</th>
+                    <th>Wkts</th>
+                    <th>Runs</th>
+                    <th>Econ</th>
+                    <th>Match</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in fifers %}
+                <tr>
+                    <td><strong>{{ f.full_name }}</strong></td>
+                    <td style="font-size:11px;color:var(--muted)">{{ f.team_name }}</td>
+                    <td><strong style="color:var(--green);font-family:'Bebas Neue',sans-serif;font-size:22px">{{
+                            f.wickets }}</strong></td>
+                    <td>{{ f.runs_given }}</td>
+                    <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--blue)">{{ f.economy }}</td>
+                    <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">M{{
+                        '%02d'|format(f.match_id) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty">NO FIVE-WICKET HAULS YET</div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

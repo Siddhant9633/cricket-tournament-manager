@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Matches — Cricket Tournament Manager{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div class="page-eyebrow">Schedule & Results</div>
+    <div class="page-title">MATCHES</div>
+</div>
+
+<div class="table-wrap">
+    <div class="table-header">
+        <span class="table-title">All Matches</span>
+        <span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--muted)">
+            {{ matches|length }} MATCHES
+        </span>
+    </div>
+    {% if matches %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Fixture</th>
+                <th>Venue</th>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Result</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in matches %}
+            <tr>
+                <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">
+                    M{{ '%02d'|format(m.match_id) }}
+                </td>
+                <td>
+                    <strong>{{ m.team1 }}</strong>
+                    <span style="color:var(--muted);margin:0 6px;font-size:11px">vs</span>
+                    <strong>{{ m.team2 }}</strong>
+                </td>
+
+                <td>
+                    <a href="{{ url_for('scorecard', match_id=m.match_id) }}" class="btn btn-primary">
+                        View Scorecard
+                    </a>
+                </td>
+                <td style="font-size:12px;color:var(--muted)">{{ m.venue_name }}</td>
+                <td style="font-family:'DM Mono',monospace;font-size:11px">{{ m.match_date }}</td>
+                <td>
+                    {% if m.match_type == 'Final' %}
+                    <span class="badge badge-yellow">{{ m.match_type }}</span>
+                    {% elif m.match_type == 'Semi-Final' %}
+                    <span class="badge badge-blue">{{ m.match_type }}</span>
+                    {% else %}
+                    <span class="badge badge-muted">{{ m.match_type }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if m.winner %}
+                    <span style="color:var(--green);font-size:13px;font-weight:600">{{ m.winner }}</span>
+                    <span style="font-size:11px;color:var(--muted);margin-left:6px">{{ m.result_margin }}</span>
+                    {% elif m.status == 'No Result' %}
+                    <span style="color:var(--muted)">No Result</span>
+                    {% else %}
+                    <span style="color:var(--muted)">—</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if m.status == 'Completed' %}
+                    <span class="badge badge-green">Completed</span>
+                    {% elif m.status == 'Scheduled' %}
+                    <span class="badge badge-blue">Scheduled</span>
+                    {% else %}
+                    <span class="badge badge-muted">{{ m.status }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">NO MATCHES FOUND — INSERT MATCH DATA INTO MYSQL FIRST</div>
+    {% endif %}
+</div>
+{% endblock %}

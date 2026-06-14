@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Points Table — Cricket Tournament Manager{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div class="page-eyebrow">Standings</div>
+    <div class="page-title">POINTS TABLE</div>
+</div>
+
+<div class="table-wrap">
+    <div class="table-header">
+        <span class="table-title">Official Tournament Standings</span>
+    </div>
+    {% if standings %}
+    <table>
+        <thead>
+            <tr>
+                <th>Pos</th>
+                <th>Team</th>
+                <th>Played</th>
+                <th>Won</th>
+                <th>Lost</th>
+                <th>No Result</th>
+                <th>Points</th>
+                <th>NRR</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in standings %}
+            {% set i = loop.index %}
+            <tr>
+                <td><span class="rank rank-{{ i }}">{{ i }}</span></td>
+                <td><strong>{{ row.team_name }}</strong></td>
+                <td>{{ row.played }}</td>
+                <td>{{ row.won }}</td>
+                <td>{{ row.lost }}</td>
+                <td>{{ row.no_result }}</td>
+                <td><strong style="color:var(--green); font-size: 16px;">{{ row.points }}</strong></td>
+                <td style="font-family:'DM Mono',monospace;font-size:12px; color: {% if row.nrr|float > 0 %}var(--green){% elif row.nrr|float < 0 %}var(--red){% else %}var(--text){% endif %}">
+                    {{ '%+.3f'|format(row.nrr|float) }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty">NO STANDINGS DATA YET</div>
+    {% endif %}
+</div>
+
+{% endblock %}

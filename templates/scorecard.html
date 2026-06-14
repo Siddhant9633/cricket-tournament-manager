@@ -1,0 +1,342 @@
+{% extends 'base.html' %}
+
+{% block title %}Scorecard - {{ match.team1 }} vs {{ match.team2 }}{% endblock %}
+
+{% block content %}
+
+<style>
+    /* Cricbuzz-style Scorecard additions */
+    .cb-match-header {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        position: relative;
+        overflow: hidden;
+    }
+    .cb-match-header::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; right: 0; height: 3px;
+        background: linear-gradient(90deg, var(--green), var(--blue));
+    }
+    .cb-tour-name {
+        font-family: 'DM Mono', monospace;
+        font-size: 11px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+    }
+    .cb-teams {
+        font-family: 'Bebas Neue', sans-serif;
+        font-size: 32px;
+        color: var(--text);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .cb-scores {
+        font-size: 20px;
+        font-weight: bold;
+        color: var(--green);
+        margin-bottom: 12px;
+    }
+    .cb-scores span.wickets {
+        font-size: 16px;
+        color: var(--muted);
+        font-weight: normal;
+    }
+    .cb-result {
+        color: var(--blue);
+        font-weight: bold;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+    .cb-venue {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    /* Tabs */
+    .cb-tabs {
+        display: flex;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 24px;
+    }
+    .cb-tab {
+        padding: 12px 24px;
+        font-family: 'DM Sans', sans-serif;
+        font-weight: 500;
+        font-size: 14px;
+        color: var(--muted);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: all 0.2s;
+    }
+    .cb-tab:hover {
+        color: var(--text);
+    }
+    .cb-tab.active {
+        color: var(--green);
+        border-bottom-color: var(--green);
+        background: var(--green-glow);
+    }
+
+    .tab-content {
+        display: none;
+    }
+    .tab-content.active {
+        display: block;
+    }
+
+    /* Commentary Styles */
+    .comm-over-block {
+        margin-bottom: 24px;
+    }
+    .comm-over-header {
+        background: var(--surface2);
+        border-left: 4px solid var(--green);
+        padding: 12px 16px;
+        font-family: 'DM Mono', monospace;
+        font-size: 14px;
+        color: var(--text);
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .comm-ball {
+        display: flex;
+        gap: 16px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+        align-items: flex-start;
+    }
+    .comm-ball:last-child {
+        border-bottom: none;
+    }
+    .comm-ball-run {
+        min-width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--surface2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 14px;
+        color: var(--text);
+        border: 1px solid var(--border);
+    }
+    .comm-ball-run.boundary {
+        background: var(--green-dark);
+        color: var(--green);
+        border-color: var(--green-dim);
+    }
+    .comm-ball-run.wicket {
+        background: rgba(248, 113, 113, 0.1);
+        color: var(--red);
+        border-color: rgba(248, 113, 113, 0.3);
+    }
+    .comm-ball-desc {
+        flex: 1;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--text);
+    }
+    .comm-ball-desc b {
+        color: var(--muted);
+    }
+</style>
+
+<!-- MATCH HEADER -->
+<div class="cb-match-header">
+    <div class="cb-tour-name">{{ match.match_type }} • Match {{ match.match_id }}</div>
+    <div class="cb-teams">{{ match.team1 }} vs {{ match.team2 }}</div>
+    
+    <div class="cb-scores">
+        {{ match.team1 }}: {{ team1_total }}<span class="wickets">/{{ team1_wickets }}</span>
+        &nbsp;&nbsp;·&nbsp;&nbsp;
+        {{ match.team2 }}: {{ team2_total }}<span class="wickets">/{{ team2_wickets }}</span>
+    </div>
+    
+    {% if match.winner %}
+    <div class="cb-result">{{ match.winner }} won by {{ match.result_margin }}</div>
+    {% else %}
+    <div class="cb-result">Match Status: {{ match.status }}</div>
+    {% endif %}
+    
+    <div class="cb-venue">{{ match.venue_name }} • {{ match.match_date }}</div>
+</div>
+
+<!-- TABS -->
+<div class="cb-tabs">
+    <div class="cb-tab active" onclick="switchTab('scorecard')">Scorecard</div>
+    <div class="cb-tab" onclick="switchTab('commentary')">Commentary</div>
+</div>
+
+<!-- TAB CONTENT: SCORECARD -->
+<div id="tab-scorecard" class="tab-content active">
+
+    <!-- TEAM 1 -->
+    <div class="table-wrap">
+        <div class="table-header">
+            <span class="table-title">{{ match.team1 }} Innings</span>
+            <span class="badge badge-green" style="font-size:14px; padding:4px 10px;">{{ team1_total }}-{{ team1_wickets }}</span>
+        </div>
+        <table>
+            <tr>
+                <th>Batter</th>
+                <th>R</th>
+                <th>B</th>
+                <th>4s</th>
+                <th>6s</th>
+                <th>SR</th>
+            </tr>
+            {% for p in batting_team1 %}
+            <tr>
+                <td style="color:var(--green)">{{ p.full_name }}<br><span style="font-size:10px;color:var(--muted)">{{ p.dismissal_type }}</span></td>
+                <td style="font-weight:bold">{{ p.runs_scored }}</td>
+                <td>{{ p.balls_faced }}</td>
+                <td>{{ p.fours }}</td>
+                <td>{{ p.sixes }}</td>
+                <td>{{ p.strike_rate }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center; color:var(--muted)">No batting data</td></tr>
+            {% endfor %}
+        </table>
+        
+        <!-- TEAM 2 BOWLING -->
+        <table>
+            <tr style="background:var(--surface2)">
+                <th>Bowler</th>
+                <th>O</th>
+                <th>M</th>
+                <th>R</th>
+                <th>W</th>
+                <th>ECO</th>
+            </tr>
+            {% for b in bowling_team2 %}
+            <tr>
+                <td style="color:var(--blue)">{{ b.full_name }}</td>
+                <td>{{ b.overs_bowled }}</td>
+                <td>{{ b.maidens }}</td>
+                <td>{{ b.runs_given }}</td>
+                <td style="font-weight:bold">{{ b.wickets }}</td>
+                <td>{{ b.economy }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center; color:var(--muted)">No bowling data</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- TEAM 2 -->
+    <div class="table-wrap">
+        <div class="table-header">
+            <span class="table-title">{{ match.team2 }} Innings</span>
+            <span class="badge badge-green" style="font-size:14px; padding:4px 10px;">{{ team2_total }}-{{ team2_wickets }}</span>
+        </div>
+        <table>
+            <tr>
+                <th>Batter</th>
+                <th>R</th>
+                <th>B</th>
+                <th>4s</th>
+                <th>6s</th>
+                <th>SR</th>
+            </tr>
+            {% for p in batting_team2 %}
+            <tr>
+                <td style="color:var(--green)">{{ p.full_name }}<br><span style="font-size:10px;color:var(--muted)">{{ p.dismissal_type }}</span></td>
+                <td style="font-weight:bold">{{ p.runs_scored }}</td>
+                <td>{{ p.balls_faced }}</td>
+                <td>{{ p.fours }}</td>
+                <td>{{ p.sixes }}</td>
+                <td>{{ p.strike_rate }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center; color:var(--muted)">No batting data</td></tr>
+            {% endfor %}
+        </table>
+        
+        <!-- TEAM 1 BOWLING -->
+        <table>
+            <tr style="background:var(--surface2)">
+                <th>Bowler</th>
+                <th>O</th>
+                <th>M</th>
+                <th>R</th>
+                <th>W</th>
+                <th>ECO</th>
+            </tr>
+            {% for b in bowling_team1 %}
+            <tr>
+                <td style="color:var(--blue)">{{ b.full_name }}</td>
+                <td>{{ b.overs_bowled }}</td>
+                <td>{{ b.maidens }}</td>
+                <td>{{ b.runs_given }}</td>
+                <td style="font-weight:bold">{{ b.wickets }}</td>
+                <td>{{ b.economy }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" style="text-align:center; color:var(--muted)">No bowling data</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+
+<!-- TAB CONTENT: COMMENTARY -->
+<div id="tab-commentary" class="tab-content">
+    <div class="card">
+        {% if commentary_by_over %}
+            {% for over_num, balls in commentary_by_over.items()|sort(reverse=True) %}
+            <div class="comm-over-block">
+                <div class="comm-over-header">
+                    <span>End of Over {{ over_num }}</span>
+                </div>
+                {% for ball in balls|sort(attribute='ball', reverse=True) %}
+                <div class="comm-ball">
+                    <div class="comm-ball-run {% if ball.runs == 4 or ball.runs == 6 %}boundary{% elif 'out' in ball.event.lower() or 'wicket' in ball.event.lower() %}wicket{% endif %}">
+                        {% if 'out' in ball.event.lower() or 'wicket' in ball.event.lower() %}
+                            W
+                        {% else %}
+                            {{ ball.runs }}
+                        {% endif %}
+                    </div>
+                    <div class="comm-ball-desc">
+                        <b>{{ over_num - 1 }}.{{ ball.ball }}</b> &nbsp;&nbsp;<b>{{ ball.bowler }} to {{ ball.batsman }}</b>, {{ ball.event }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty">
+                No commentary available for this match yet.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function switchTab(tabId) {
+    // Hide all contents
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    // Remove active from all tabs
+    document.querySelectorAll('.cb-tab').forEach(el => el.classList.remove('active'));
+    
+    // Show selected content
+    document.getElementById('tab-' + tabId).classList.add('active');
+    // Add active to clicked tab
+    event.currentTarget.classList.add('active');
+}
+</script>
+
+{% endblock %}

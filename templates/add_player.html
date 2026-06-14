@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Add Player — Cricket Tournament Manager{% endblock %}
+{% block content %}
+
+<div class="page-header">
+    <div class="page-eyebrow">Squad Management</div>
+    <div class="page-title">ADD PLAYER</div>
+</div>
+
+<div class="form-wrap">
+    <form method="POST" action="{{ url_for('add_player') }}">
+
+        <div class="form-group">
+            <label for="full_name">Full Name</label>
+            <input type="text" id="full_name" name="full_name" placeholder="e.g. Virat Kohli" required />
+        </div>
+
+        <div class="form-group">
+            <label for="team_id">Team</label>
+            <select id="team_id" name="team_id" required>
+                <option value="">— Select Team —</option>
+                {% for t in teams %}
+                <option value="{{ t.team_id }}">{{ t.team_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="role">Role</label>
+            <select id="role" name="role" required>
+                <option value="">— Select Role —</option>
+                <option value="Batsman">Batsman</option>
+                <option value="Bowler">Bowler</option>
+                <option value="All-Rounder">All-Rounder</option>
+                <option value="Wicket-Keeper">Wicket-Keeper</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="jersey_no">Jersey Number</label>
+            <input type="number" id="jersey_no" name="jersey_no" placeholder="e.g. 18" min="1" max="99" />
+        </div>
+
+        <div class="form-group">
+            <div class="checkbox-group">
+                <input type="checkbox" id="is_captain" name="is_captain" value="1" />
+                <label for="is_captain">Team Captain</label>
+            </div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:8px">
+            <button type="submit" class="btn btn-primary">Save Player</button>
+            <a href="{{ url_for('players') }}" class="btn" style="border-color:var(--border);color:var(--muted)">
+                Cancel
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}
